@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <!-- Inherits everything from the library's one parent, SpringBootCode/pom.xml: Boot's
+       dependencyManagement, the Java level and every pinned build and quality plugin. -->
+  <parent>
+    <groupId>com.codivora.education</groupId>
+    <artifactId>codivora-edu-reactor</artifactId>
+    <version>1.0.0</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+
+<groupId>com.codivora.education.13.01_master_interview_guide</groupId>
+  <artifactId>master-interview-guide-examples</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <modules>
+    <module>string-immutability</module>
+    <module>hashmap-internals</module>
+    <module>concurrent-collections</module>
+    <module>double-checked-locking-singleton</module>
+    <module>producer-consumer-blocking-queue</module>
+    <module>deadlock-lock-ordering</module>
+    <module>completablefuture-pipeline</module>
+    <module>streams-laziness-optional</module>
+    <module>lru-cache</module>
+    <module>rate-limiter-token-bucket</module>
+    <module>jpa-n-plus-one</module>
+    <module>url-shortener</module>
+    <module>parking-lot</module>
+  </modules>
+</project>

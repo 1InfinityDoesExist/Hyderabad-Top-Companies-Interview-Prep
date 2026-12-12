@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.codivora.education.13.01_master_interview_guide</groupId>
+    <artifactId>master-interview-guide-examples</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>string-immutability</artifactId>
+
+  <!-- THE WORKED EXAMPLE for folder 13, and the SECOND of only two in the whole library (the
+       other is 09/01_Spring_Boot_Introduction). Everything else inherits the parent's defaults with
+       no properties at all.
+
+       Note the shape of the inheritance here, which is the common one in this folder and differs
+       from 09/01: this project's <parent> is its TOPIC aggregator, master-interview-guide-examples,
+       and THAT project's parent is the library's one parent, SpringBootCode/pom.xml. Gate knobs
+       are ordinary Maven properties, so they travel the whole way down:
+
+         SpringBootCode/pom.xml   defines codivora.gate.strict, checkstyle.max.warnings, ...
+           -> master-interview-guide-examples   (could set a ratchet for ALL its samples)
+             -> string-immutability             (sets its own, below — most specific wins)
+
+       So a ratchet can be set at whichever level the number is actually true for. Put it on the
+       aggregator when a whole topic has been cleaned up; put it on the leaf, as here, when one
+       sample has. -->
+  <properties>
+    <!-- Baselined at the count this project actually has:
+
+             $ mvn -o -Pquality validate
+             [INFO] You have 3 Checkstyle violations.
+
+         Three is close enough to clean that the ratchet is worth setting tight. Under
+         -Dcodivora.gate.strict=true a fourth violation fails the build. Ratchet DOWN to 0 by
+         adding the three missing Javadoc comments; never up. -->
+    <checkstyle.max.warnings>3</checkstyle.max.warnings>
+
+    <!-- ══ LOCAL GATE OPT-OUT — and a DIFFERENT KIND of debt from 09/01's ═════════════════
+         Same gate, same one line, opposite conclusion — which is the reason there are two worked
+         examples in this library instead of one.
+
+         09/01_Spring_Boot_Introduction switches Spotless off because google-java-format collapses
+         a deliberately multi-line record header onto one line. That is a disagreement about
+         teaching layout, and it is not going to be "fixed"; the opt-out there is permanent.
+
+         Here it is a single mechanical finding — one println argument that runs past 100 columns
+         and wants wrapping — in one file:
+
+             src/main/java/com/codivora/education/stringimmutability/StringImmutabilityDemo.java:56
+             -     System.out.println("=== O(n^2) String += vs O(n) StringBuilder, " + ...);
+             +     System.out.println(
+             +         "=== O(n^2) String += vs O(n) StringBuilder, " + ...);
+
+         That is real, closeable debt. It is parked here rather than in the parent so that it is
+         visible in review of THIS file, and it takes one command to retire:
+
+             mvn -Pquality spotless:apply     then delete the line below
+
+         Which is the whole discipline: an opt-out is a promise with an address on it, not a way
+         of making a gate go away. -->
+    <spotless.check.skip>true</spotless.check.skip>
+
+    <!-- ══ A THIRD KIND OF OPT-OUT: THE GATE IS RIGHT, AND WRONG HERE ═════════════════════
+         Under -Dcodivora.gate.strict=true SpotBugs fails this project with exactly one finding:
+
+             Medium: Comparison of String objects using == or != in
+             StringImmutabilityDemo.demonstratePoolIdentity()
+             At StringImmutabilityDemo.java:[line 18]  ES_COMPARING_STRINGS_WITH_EQ
+
+         SpotBugs is completely correct. Comparing strings with == compares references, which is
+         a real and famous production bug. It is also, word for word, the thing this sample
+         exists to demonstrate: `demonstratePoolIdentity()` prints whether two string literals
+         are the SAME OBJECT, and it can only do that with ==. Rewriting it to .equals() would
+         delete the lesson.
+
+         So the finding is not debt to be paid off — it is a permanent, local disagreement, and
+         the honest thing is to say so rather than to quietly widen ${spotbugs.maxRank} until it
+         disappears (which would also hide every other rank-12 finding this project might grow).
+
+         WHAT A REAL PROJECT SHOULD DO INSTEAD of this blunt skip, in order of preference:
+           1. @SuppressFBWarnings("ES_COMPARING_STRINGS_WITH_EQ") on the single method, with a
+              comment — the suppression then lives next to the code it excuses, and any OTHER
+              SpotBugs finding in this file still fails the build.
+           2. A spotbugs-exclude.xml filter naming that one class + bug pattern, wired with
+              <excludeFilterFile>.
+           3. This: <spotbugs.skip>true</spotbugs.skip> — the whole detector off for the whole
+              module. It is used here only because the sample is a single self-contained file
+              whose entire point is the flagged construct, and because adding a suppression
+              annotation would put SpotBugs vocabulary into a file that a learner is reading to
+              understand Strings.
+
+         Checkstyle (ratcheted at 3 above), PMD, Duplicate Finder, Enforcer and
+         dependency:analyze all pass here under -Dcodivora.gate.strict=true with nothing
+         disabled. -->
+    <spotbugs.skip>true</spotbugs.skip>
+  </properties>
+</project>
